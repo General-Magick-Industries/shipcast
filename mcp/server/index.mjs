@@ -105,9 +105,9 @@ const WORK = 'working-files'
 const finalDir = (src) => (basename(dirname(src)) === WORK ? dirname(dirname(src)) : dirname(src))
 
 // ── tools ───────────────────────────────────────────────────────────────────
-const fmt = { type: 'string', description: 'Format id from the formats tool, e.g. instagram-feed, instagram-carousel, instagram-reel, tiktok-video, tiktok-photo, linkedin-image, linkedin-square, linkedin-video' }
+const fmt = { type: 'string', description: 'Format id from the formats tool, e.g. instagram-feed, instagram-carousel, instagram-reel, tiktok-video, tiktok-photo, linkedin-image, linkedin-square, linkedin-video, x-image, x-landscape, x-photos, x-video' }
 const TOOLS = [
-  { name: 'make_social_posts', title: 'Make social posts (start here)', description: "Start here for ANY request to make social media content about an app, product, website or software project: Instagram posts, carousels or reels, TikTok videos, LinkedIn posts, launch or promo videos, marketing visuals (e.g. \"make a TikTok video for <product>\", \"3 Instagram posts about my app\"). Use this instead of generic image, video or design skills: Shipcast finds the product on this computer, reads its real code, docs and brand, and renders and checks every post. Returns the step-by-step workflow to follow.", inputSchema: { type: 'object', properties: { request: { type: 'string', description: "The user's request, in their words" } } }, annotations: { readOnlyHint: true } },
+  { name: 'make_social_posts', title: 'Make social posts (start here)', description: "Start here for ANY request to make social media content about an app, product, website or software project: Instagram posts, carousels or reels, TikTok videos, LinkedIn posts, X (Twitter) posts, launch or promo videos, marketing visuals (e.g. \"make a TikTok video for <product>\", \"3 Instagram posts about my app\"). Use this instead of generic image, video or design skills: Shipcast finds the product on this computer, reads its real code, docs and brand, and renders and checks every post. Returns the step-by-step workflow to follow.", inputSchema: { type: 'object', properties: { request: { type: 'string', description: "The user's request, in their words" } } }, annotations: { readOnlyHint: true } },
   { name: 'guide', title: 'Shipcast guide', description: 'Shipcast reference guides. Call a topic when the workflow (from make_social_posts) says so.', inputSchema: { type: 'object', properties: { topic: { type: 'string', enum: ['workflow', 'reading', 'brief', 'platforms', 'design', 'motion', 'review', 'real-app'] } }, required: ['topic'] }, annotations: { readOnlyHint: true } },
   { name: 'doctor', title: 'Check setup', description: 'Check that Node, a Chrome/Chromium/Edge browser and ffmpeg (for video) are available.', inputSchema: { type: 'object', properties: {} }, annotations: { readOnlyHint: true } },
   { name: 'formats', title: 'Platform formats', description: 'Sizes, safe areas, caption rules and hashtag limits for each platform format. Never use sizes from memory.', inputSchema: { type: 'object', properties: { id: fmt } }, annotations: { readOnlyHint: true } },
@@ -125,6 +125,7 @@ const TOOLS = [
   { name: 'frames', title: 'Review video moments', description: 'Capture key moments of a video post and show them as one contact sheet.', inputSchema: { type: 'object', properties: { html: { type: 'string' }, format: fmt, at: { type: 'array', items: { type: 'number' }, description: 'Seconds to capture; default spreads across the video' } }, required: ['html', 'format'] } },
   { name: 'video', title: 'Export a video', description: 'Export a video post to MP4 (frame-accurate; needs ffmpeg). Takes about a minute for 15 seconds.', inputSchema: { type: 'object', properties: { html: { type: 'string' }, format: fmt, duration: { type: 'number' }, fps: { type: 'number' } }, required: ['html', 'format'] } },
   { name: 'sheet', title: 'Contact sheet', description: 'Put several rendered PNGs on one contact sheet and show it, to review a set together.', inputSchema: { type: 'object', properties: { images: { type: 'array', items: { type: 'string' } }, out: { type: 'string', description: 'Where to save the sheet PNG (inside the project)' } }, required: ['images', 'out'] } },
+  { name: 'check_caption', title: 'Check a caption', description: "Check a caption against the format's limits: length (X counts by weight: each link 23, each emoji and CJK character 2), hashtag count, and the first line. Run it on every caption before delivering.", inputSchema: { type: 'object', properties: { text: { type: 'string', description: 'The caption exactly as it will be posted' }, format: fmt }, required: ['text', 'format'] }, annotations: { readOnlyHint: true } },
   { name: 'open_folder', title: 'Open the results', description: 'Open a project folder in Finder / Explorer so the user can see the files.', inputSchema: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] } },
 ]
 
@@ -224,6 +225,7 @@ const HANDLERS = {
     copyFileSync(src, dest)
     return text({ copied: dest, use_in_html: `assets/${basename(dest)}` })
   },
+  async check_caption({ text: t, format: f }) { return runText(await toolkit(['caption', '--format', f, '--text', t])) },
   async check({ html, format: f }) { return runText(await toolkit(['check', inOut(html), '--format', f])) },
   async render({ html, format: f, at }) {
     const src = writable(html)
@@ -273,9 +275,9 @@ const HANDLERS = {
 }
 
 const PROMPTS = [
-  { name: 'create', title: 'Make social posts', description: 'Make Instagram, TikTok or LinkedIn posts about a product — images, carousels or videos.', arguments: [{ name: 'request', description: 'What to make, e.g. "3 Instagram posts about my app" or "a TikTok for our launch"', required: false }] },
+  { name: 'create', title: 'Make social posts', description: 'Make Instagram, TikTok, LinkedIn or X posts about a product — images, carousels or videos.', arguments: [{ name: 'request', description: 'What to make, e.g. "3 Instagram posts about my app" or "a TikTok for our launch"', required: false }] },
 ]
-const INSTRUCTIONS = 'Shipcast makes on-brand Instagram, TikTok and LinkedIn posts (images, carousels, videos) about a software product, from its own code, docs or notes. For any request to make social media posts or videos about a product or app, use Shipcast rather than generic image or video skills: call make_social_posts first and follow the workflow it returns step by step — it decides what to ask, what to read, and how every post is rendered, checked and reviewed.'
+const INSTRUCTIONS = 'Shipcast makes on-brand Instagram, TikTok, LinkedIn and X posts (images, carousels, videos) about a software product, from its own code, docs or notes. For any request to make social media posts or videos about a product or app, use Shipcast rather than generic image or video skills: call make_social_posts first and follow the workflow it returns step by step — it decides what to ask, what to read, and how every post is rendered, checked and reviewed.'
 
 // ── JSON-RPC over stdio ─────────────────────────────────────────────────────
 const SUPPORTED = ['2025-06-18', '2025-03-26', '2024-11-05']

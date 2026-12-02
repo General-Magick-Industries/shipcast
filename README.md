@@ -3,7 +3,7 @@
 **You shipped it. Now show it.**
 
 Shipcast is a Claude Code plugin that turns a software product into social posts a team would
-actually publish — images, carousels and videos for **Instagram, TikTok and LinkedIn**. It reads the
+actually publish — images, carousels and videos for **Instagram, TikTok, LinkedIn and X**. It reads the
 product's own code, docs or notes, designs every post from the real product (real screens, exact brand
 colours, the product's own words), renders it, checks it, **looks at it**, and fixes it before you ever
 see it.
@@ -48,7 +48,8 @@ Not inside the product's folder? Shipcast finds the products on your computer �
 folders, most recently worked on first — and lets you pick one from a list.
 
 Or just say it: *"make 3 Instagram posts about this app"*, *"a 15-second TikTok for our launch"*,
-*"a LinkedIn carousel explaining how the sync works"*. Shipcast starts on its own.
+*"a LinkedIn carousel explaining how the sync works"*, *"a tweet with a screenshot of the new dashboard"*.
+Shipcast starts on its own.
 
 It works with:
 
@@ -74,15 +75,22 @@ brief, plan, HTML, pictures, frames, contact sheet — is tucked into `working-f
 | `linkedin-image` | 1080×1350 (4:5) | image |
 | `linkedin-square` | 1080×1080 (1:1) | image |
 | `linkedin-video` | 1080×1350 (4:5), 20s | video |
+| `x-image` | 1080×1350 (4:5) | image |
+| `x-landscape` | 1600×900 (16:9) | image |
+| `x-photos` | 1080×1080 × 2–4 | carousel |
+| `x-video` | 1080×1080 (1:1), 20s | video |
 
-Every format carries the platform's safe areas (where its buttons and captions sit), caption style and
-hashtag limit.
+Every format carries the platform's safe areas (where its buttons and captions sit), caption style,
+hashtag limit and caption length. Captions are checked too — for X with its own weighted count (every
+link 23, every emoji and CJK character 2), so a post never comes back "too long".
+
+On X and LinkedIn a post holds images **or** one video, never both; ask for both and you get two posts.
 
 ## What makes it different from "make me some posts"
 
 - **Grounded:** every feature and claim comes from the product, with evidence. No invented stats.
 - **On-brand:** exact colours, fonts and the product's own design rules, read from the code.
-- **Platform-correct:** exact sizes, safe areas, caption structure, hashtag limits.
+- **Platform-correct:** exact sizes, safe areas, caption structure, hashtag and length limits.
 - **Checked:** a layout check catches text that's cut off, off-frame or under the platform's buttons;
   then Claude looks at every render and fixes it.
 - **Real video:** frame-accurate MP4s from CSS motion, with real screen recordings inside device
@@ -99,6 +107,7 @@ node skills/create/scripts/shipcast.mjs find
 node skills/create/scripts/shipcast.mjs inventory ~/code/my-app
 node skills/create/scripts/shipcast.mjs render post.html --format instagram-feed --out post.png
 node skills/create/scripts/shipcast.mjs video reel.html --format instagram-reel --out reel.mp4
+node skills/create/scripts/shipcast.mjs caption --format x-image --text "Your caption https://example.com"
 ```
 
 ## Layout

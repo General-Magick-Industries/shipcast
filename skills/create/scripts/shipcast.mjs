@@ -10,6 +10,7 @@
 //   frames <html> --format <id> --out-dir <dir> [--at 1,5,9.5]
 //   video  <html> --format <id> --out <mp4> [--duration s] [--fps 30] [--audio file]
 //   sheet  <png...> --out <png> [--cols 3] [--preview <jpg>]   one contact sheet to review several renders at once
+//   caption [file] --format <id> [--text "…"]  caption length and hashtags against the platform's limits (X: weighted count)
 //   open   <dir>                             open a folder in Finder / Explorer / the file manager
 
 import { spawn, spawnSync } from 'node:child_process'
@@ -29,7 +30,8 @@ for (let i = 0; i < rest.length; i++) {
   const a = rest[i]
   if (a.startsWith('--')) {
     const k = a.slice(2)
-    const v = rest[i + 1] && !rest[i + 1].startsWith('--') ? rest[++i] : true
+    // --text takes the next argument whatever it starts with (a caption may begin with "--").
+    const v = rest[i + 1] !== undefined && (k === 'text' || !rest[i + 1].startsWith('--')) ? rest[++i] : true
     opt[k] = v
   } else pos.push(a)
 }
@@ -510,6 +512,53 @@ function findProjects(roots, maxDepth, limit) {
   return { searched: starts.filter((r) => existsSync(r)), count: uniq.length, projects: uniq.slice(0, limit).map(({ _t, ...p }) => p) }
 }
 
+// ── captions ────────────────────────────────────────────────────────────────
+// X counts like its twitter-text library (config v3): NFC text, every link is 23, every emoji is 2,
+// code points in X_RANGES are 1 and everything else (CJK and most other scripts) is 2.
+const X_RANGES = [[0, 4351], [8192, 8205], [8208, 8223], [8242, 8247]]
+const X_URL = 23
+const URL_RE = /\bhttps?:\/\/[^\s<>"]+|\b(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:com|net|org|io|ai|app|dev|co|me|so|xyz|gg|tv|ly|to|sh|info|biz|uk|de|jp|fr|th|mm|in|us|ca|au|nl|es|it|br|kr|cn|vn|sg|id|ph|ch|at|se|no|dk|fi|pl|pt|ie|nz|eu|tw|hk)\b(?:\/[^\s<>"]*)?/gi
+const EMOJI_RE = /\p{Extended_Pictographic}|\p{Regional_Indicator}|⃣/u
+const HASHTAG_RE = /(^|[^\p{L}\p{N}_&])#([\p{L}\p{M}\p{N}_]*\p{L}[\p{L}\p{M}\p{N}_]*)/gu
+const LINK = '\u0000'
+
+function captionReport(raw, f) {
+  const text = raw.normalize('NFC').trim()
+  const links = []
+  // Each link becomes one placeholder (X counts it as 23); trailing punctuation stays in the text.
+  const plain = text.replace(URL_RE, (m) => {
+    const u = m.replace(/[.,!?;:)\]'"]+$/, '')
+    links.push(u)
+    return LINK + m.slice(u.length)
+  })
+  const graphemes = (s) => [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)].map((x) => x.segment)
+  const xWeight = (g) => {
+    if (g === LINK) return X_URL
+    if (EMOJI_RE.test(g)) return 2
+    let w = 0
+    for (const ch of g) { const c = ch.codePointAt(0); w += X_RANGES.some(([a, b]) => c >= a && c <= b) ? 1 : 2 }
+    return w
+  }
+  const weighted = f.count === 'x-weighted'
+  const length = weighted ? graphemes(plain).reduce((n, g) => n + xWeight(g), 0) : graphemes(text).length
+  const hashtags = [...text.matchAll(HASHTAG_RE)].map((m) => '#' + m[2])
+  const issues = []
+  if (f.maxChars && length > f.maxChars) issues.push(`${length} of ${f.maxChars}${weighted ? ' weighted' : ''} characters: cut ${length - f.maxChars}.`)
+  if (f.maxHashtags !== undefined && hashtags.length > f.maxHashtags) issues.push(`${hashtags.length} hashtags: ${f.platform} takes at most ${f.maxHashtags} for this format.`)
+  return {
+    format: f.id,
+    counting: weighted ? 'X weighted: each link 23, each emoji 2, CJK and most non-Latin scripts 2 per character' : 'characters',
+    length,
+    limit: f.maxChars ?? null,
+    remaining: f.maxChars ? f.maxChars - length : null,
+    links,
+    hashtags,
+    firstLine: text.split('\n')[0],
+    issues,
+    ok: issues.length === 0,
+  }
+}
+
 // ── commands ────────────────────────────────────────────────────────────────
 async function main() {
   if (cmd === 'doctor') {
@@ -641,7 +690,16 @@ figure{margin:0}img{width:${cell}px;display:block;border-radius:6px}figcaption{m
     console.log(dir)
     return
   }
-  console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 14).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'))
+  if (cmd === 'caption') {
+    const f = format(opt.format)
+    const raw = typeof opt.text === 'string' ? opt.text : pos[0] ? readFileSync(pos[0], 'utf8') : ''
+    if (!raw.trim()) die('usage: caption <file.txt> --format <id>   or   caption --format <id> --text "…"')
+    const r = captionReport(raw, f)
+    console.log(JSON.stringify(r, null, 2))
+    process.exitCode = r.ok ? 0 : 2
+    return
+  }
+  console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 15).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'))
   if (cmd) process.exitCode = 1
 }
 
