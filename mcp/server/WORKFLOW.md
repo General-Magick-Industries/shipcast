@@ -46,9 +46,10 @@ Work out four things from the request and the conversation:
 
 Call `formats` and map the user's words to a format id ("reel" → `instagram-reel`, "TikTok" →
 `tiktok-video`, "LinkedIn post" → `linkedin-image`, "carousel" → `instagram-carousel`, "tweet" / "X
-post" → `x-image`, "X video" → `x-video`, "a few photos on X" → `x-photos`).
+post" → `x-image`, "X video" → `x-video`, "a few photos on X" → `x-photos`, "Reddit post" →
+`reddit-image`, "Reddit gallery" → `reddit-gallery`, "Reddit video" → `reddit-video`).
 
-**Images and a video together** ("a post with a video and 3 images") can't be one post on X or LinkedIn —
+**Images and a video together** ("a post with a video and 3 images") can't be one post on X, LinkedIn or Reddit —
 a post holds images or one video. Say so in one line and plan two posts.
 
 **Choosing the source:**
@@ -135,7 +136,8 @@ Call `guide` with `review` and run its loop for each post:
 
 Write `captions.md` at the top of the project folder (per post: file names, caption, hashtags, alt
 text). Call `check_caption` on **every** caption and fix its `issues` first — X counts by weight (links
-23, emoji and CJK 2) and nobody counts that right by eye. Call `open_folder` on the project folder, then finish with a short message that **starts with the
+23, emoji and CJK 2), Reddit checks the title (first line, 300) and the body, and nobody counts that
+right by eye. Call `open_folder` on the project folder, then finish with a short message that **starts with the
 files**:
 
 ```

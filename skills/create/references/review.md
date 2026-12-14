@@ -41,7 +41,8 @@ posts that look the same.
 
 **Platform**
 - [ ] Exact size from `formats`; caption follows the platform's style; hashtags ≤ `maxHashtags`.
-- [ ] Every caption passes `caption --format <id>` (length within `maxChars`, X's weighted count).
+- [ ] Every caption passes `caption --format <id>` (length within `maxChars`, X's weighted count, Reddit's
+  300-character title; no hashtags on Reddit).
 - [ ] Video: hook by 0.5s, end card in the last 3s, never an empty frame, every line on screen ≥ 2s.
 
 **Would the team post it?** If you hesitate, it's not done. Make it better.

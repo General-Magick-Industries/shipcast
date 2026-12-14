@@ -1,6 +1,6 @@
 ---
 name: create
-description: Create social media posts — images, carousels and videos — for Instagram, TikTok, LinkedIn or X (Twitter) about a software product, grounded in the product's own code, docs or notes. Use when the user asks for social posts, launch posts, marketing visuals, reels, carousels, promo videos or "content" about their app, product, feature or release.
+description: Create social media posts — images, carousels and videos — for Instagram, TikTok, LinkedIn, X (Twitter) or Reddit about a software product, grounded in the product's own code, docs or notes. Use when the user asks for social posts, launch posts, marketing visuals, reels, carousels, promo videos or "content" about their app, product, feature or release.
 argument-hint: "[platform] [format] [count] [focus or notes]"
 allowed-tools: Bash(node ${CLAUDE_SKILL_DIR}/scripts/shipcast.mjs *) Bash(mkdir *) Bash(mv *) Bash(cp *) Bash(git check-ignore *) Read Write Edit Glob Grep AskUserQuestion
 ---
@@ -64,9 +64,10 @@ Work out four things from `$ARGUMENTS` and the conversation:
 
 Run `formats` and map the user's words to a format id ("reel" → `instagram-reel`, "TikTok" →
 `tiktok-video`, "LinkedIn post" → `linkedin-image`, "carousel" → `instagram-carousel`, "tweet" / "X
-post" → `x-image`, "X video" → `x-video`, "a few photos on X" → `x-photos`).
+post" → `x-image`, "X video" → `x-video`, "a few photos on X" → `x-photos`, "Reddit post" →
+`reddit-image`, "Reddit gallery" → `reddit-gallery`, "Reddit video" → `reddit-video`).
 
-**Images and a video together** ("a post with a video and 3 images") can't be one post on X or LinkedIn —
+**Images and a video together** ("a post with a video and 3 images") can't be one post on X, LinkedIn or Reddit —
 a post holds images or one video. Say so in one line and plan two posts.
 
 **Choosing the source:**
@@ -180,7 +181,8 @@ top level.) For video: `frames` with `--out-dir working-files/frames/post-1` to 
 
 Write `captions.md` at the top level (per post: file names, caption, hashtags, alt text). Run
 `caption --format <id> --text "…"` on **every** caption and fix its `issues` first — X counts by weight
-(links 23, emoji and CJK 2) and nobody counts that right by eye. Check the top
+(links 23, emoji and CJK 2), Reddit checks the title (first line, 300) and the body, and nobody
+counts that right by eye. Check the top
 level holds only the finished posts, `captions.md` and `working-files/` — move anything else into
 `working-files/`. Then run `open <the output folder>` so it opens in Finder / Explorer, and finish with
 a short message that **starts with the files**:

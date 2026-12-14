@@ -2,9 +2,9 @@
   "manifest_version": "0.4",
   "name": "shipcast",
   "display_name": "Shipcast",
-  "version": "1.4.0",
-  "description": "Instagram, TikTok, LinkedIn and X images and videos made for your product — designed from its real screens, brand and features, then rendered and checked before you see them.",
-  "long_description": "Shipcast reads a software product — its code, docs or notes — and makes images, carousels and videos for Instagram, TikTok, LinkedIn and X that are about that product and nothing else: its real screens, its own colours and fonts, the features it really has. Nothing generic, nothing a team would have to redo. It finds the products on your computer, works out the brand from the source, designs every post from the real product, renders it locally in Chrome, checks the layout, looks at it, and fixes it before you see it. Everything runs on your computer; your files never leave it.",
+  "version": "1.5.0",
+  "description": "Instagram, TikTok, LinkedIn, X and Reddit images and videos made for your product — designed from its real screens, brand and features, then rendered and checked before you see them.",
+  "long_description": "Shipcast reads a software product — its code, docs or notes — and makes images, carousels and videos for Instagram, TikTok, LinkedIn, X and Reddit that are about that product and nothing else: its real screens, its own colours and fonts, the features it really has. Nothing generic, nothing a team would have to redo. It finds the products on your computer, works out the brand from the source, designs every post from the real product, renders it locally in Chrome, checks the layout, looks at it, and fixes it before you see it. Everything runs on your computer; your files never leave it.",
   "author": {
     "name": "Magick Studios",
     "url": "https://shipcast.magickstudios.ai"
@@ -34,7 +34,7 @@
   "tools": [
     {
       "name": "make_social_posts",
-      "description": "Start here: make Instagram, TikTok, LinkedIn or X posts and videos about a product"
+      "description": "Start here: make Instagram, TikTok, LinkedIn, X or Reddit posts and videos about a product"
     },
     {
       "name": "guide",
@@ -90,7 +90,7 @@
     },
     {
       "name": "check_caption",
-      "description": "Check a caption's length and hashtags against the platform (X counts by weight)"
+      "description": "Check a caption's length and hashtags against the platform (X counts by weight; Reddit checks the title)"
     },
     {
       "name": "render",
@@ -116,7 +116,7 @@
   "prompts": [
     {
       "name": "create",
-      "description": "Make Instagram, TikTok, LinkedIn or X posts about a product",
+      "description": "Make Instagram, TikTok, LinkedIn, X or Reddit posts about a product",
       "arguments": [
         "request"
       ],
@@ -131,6 +131,7 @@
     "linkedin",
     "x",
     "twitter",
+    "reddit",
     "content",
     "design",
     "video"

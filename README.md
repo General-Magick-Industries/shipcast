@@ -3,7 +3,7 @@
 **You shipped it. Now show it.**
 
 Shipcast is a Claude Code plugin that turns a software product into social posts a team would
-actually publish — images, carousels and videos for **Instagram, TikTok, LinkedIn and X**. It reads the
+actually publish — images, carousels and videos for **Instagram, TikTok, LinkedIn, X and Reddit**. It reads the
 product's own code, docs or notes, designs every post from the real product (real screens, exact brand
 colours, the product's own words), renders it, checks it, **looks at it**, and fixes it before you ever
 see it.
@@ -79,12 +79,16 @@ brief, plan, HTML, pictures, frames, contact sheet — is tucked into `working-f
 | `x-landscape` | 1600×900 (16:9) | image |
 | `x-photos` | 1080×1080 × 2–4 | carousel |
 | `x-video` | 1080×1080 (1:1), 20s | video |
+| `reddit-image` | 1080×1350 (4:5) | image |
+| `reddit-gallery` | 1080×1080 × 2–20 | carousel |
+| `reddit-video` | 1080×1350 (4:5), 30s | video |
 
 Every format carries the platform's safe areas (where its buttons and captions sit), caption style,
 hashtag limit and caption length. Captions are checked too — for X with its own weighted count (every
-link 23, every emoji and CJK character 2), so a post never comes back "too long".
+link 23, every emoji and CJK character 2), and for Reddit the title (first line, 300 characters) and
+body separately, so a post never comes back "too long".
 
-On X and LinkedIn a post holds images **or** one video, never both; ask for both and you get two posts.
+On X, LinkedIn and Reddit a post holds images **or** one video, never both; ask for both and you get two posts.
 
 ## What makes it different from "make me some posts"
 

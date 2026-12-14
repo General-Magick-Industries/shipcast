@@ -543,14 +543,22 @@ function captionReport(raw, f) {
   const length = weighted ? graphemes(plain).reduce((n, g) => n + xWeight(g), 0) : graphemes(text).length
   const hashtags = [...text.matchAll(HASHTAG_RE)].map((m) => '#' + m[2])
   const issues = []
-  if (f.maxChars && length > f.maxChars) issues.push(`${length} of ${f.maxChars}${weighted ? ' weighted' : ''} characters: cut ${length - f.maxChars}.`)
-  if (f.maxHashtags !== undefined && hashtags.length > f.maxHashtags) issues.push(`${hashtags.length} hashtags: ${f.platform} takes at most ${f.maxHashtags} for this format.`)
+  // Reddit: the first line is the post title (own limit), the rest is the body.
+  const title = f.maxTitle ? text.split('\n')[0].trim() : null
+  const titleLength = title === null ? null : graphemes(title).length
+  const body = f.maxTitle ? text.split('\n').slice(1).join('\n').trim() : null
+  const counted = body === null ? length : graphemes(body).length
+  if (f.maxTitle && !title) issues.push('No title: the first line is the post title.')
+  if (f.maxTitle && titleLength > f.maxTitle) issues.push(`Title is ${titleLength} of ${f.maxTitle} characters: cut ${titleLength - f.maxTitle}.`)
+  if (f.maxChars && counted > f.maxChars) issues.push(`${f.maxTitle ? 'Body is ' : ''}${counted} of ${f.maxChars}${weighted ? ' weighted' : ''} characters: cut ${counted - f.maxChars}.`)
+  if (f.maxHashtags !== undefined && hashtags.length > f.maxHashtags) issues.push(f.maxHashtags === 0 ? `${hashtags.length} hashtags: ${f.platform} doesn't use hashtags; remove them.` : `${hashtags.length} hashtags: ${f.platform} takes at most ${f.maxHashtags} for this format.`)
   return {
     format: f.id,
-    counting: weighted ? 'X weighted: each link 23, each emoji 2, CJK and most non-Latin scripts 2 per character' : 'characters',
-    length,
+    counting: weighted ? 'X weighted: each link 23, each emoji 2, CJK and most non-Latin scripts 2 per character' : f.maxTitle ? 'characters; first line = title, the rest = body' : 'characters',
+    ...(f.maxTitle ? { title, titleLength, titleLimit: f.maxTitle } : {}),
+    length: counted,
     limit: f.maxChars ?? null,
-    remaining: f.maxChars ? f.maxChars - length : null,
+    remaining: f.maxChars ? f.maxChars - counted : null,
     links,
     hashtags,
     firstLine: text.split('\n')[0],

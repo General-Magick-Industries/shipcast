@@ -1,5 +1,5 @@
 {
-  "_note": "Shipcast platform formats. Researched Nov 2026 (X added Dec 2026 from docs.x.com: up to 4 photos or 1 video or 1 GIF per post; 280 weighted characters, links count 23, emoji and CJK count 2) from the platforms' published specs and common practice. safe = px from each edge the platform covers with its own buttons, captions or crops; keep text inside. maxChars = caption length limit; count \"x-weighted\" = X's weighted count (see the caption command).",
+  "_note": "Shipcast platform formats. Researched Nov 2026 (X added Dec 2026 from docs.x.com: up to 4 photos or 1 video or 1 GIF per post; 280 weighted characters, links count 23, emoji and CJK count 2) from the platforms' published specs and common practice. Reddit added Dec 2026: a post is a title (up to 300 characters) plus optional body text (up to 40,000); a gallery holds up to 20 images; one video per post; no hashtags. safe = px from each edge the platform covers with its own buttons, captions or crops; keep text inside. maxChars = caption length limit; count \"x-weighted\" = X's weighted count (see the caption command). maxTitle = the post title limit (Reddit): the caption command reads the first line as the title and the rest as the body.",
   "formats": [
     {
       "id": "instagram-feed",
@@ -147,6 +147,43 @@
       "vibe": "Quick and clear. A hook readable in the first second, the product doing something, captions on screen, end on the product name.",
       "caption": "One post: the hook, one line, the link, 1–2 hashtags. Check the length with the caption command.",
       "maxHashtags": 2, "maxChars": 280, "count": "x-weighted"
+    },
+    {
+      "id": "reddit-image",
+      "platform": "Reddit",
+      "label": "Image post",
+      "kind": "image",
+      "width": 1080, "height": 1350, "ratio": "4:5",
+      "safe": { "top": 70, "right": 60, "bottom": 70, "left": 60 },
+      "why": "4:5 portrait fills the most of a phone screen in the Reddit feed, where most people browse. The title sits above the image, so the image doesn't need to repeat it.",
+      "vibe": "Real beats ad-like: Redditors scroll past anything that looks like an ad. Show the actual product big and clear, one short label at most.",
+      "caption": "Title (the first line): plain and specific, like a person sharing what they made — what it is and the one interesting thing about it. No hype, no emoji, no hashtags. Body (after the title): 2–5 short lines on what it does, how it was built or what you learned, the link, and a question for the community. Check it with the caption command.",
+      "maxHashtags": 0, "maxTitle": 300, "maxChars": 40000
+    },
+    {
+      "id": "reddit-gallery",
+      "platform": "Reddit",
+      "label": "Gallery (2–20)",
+      "kind": "carousel",
+      "width": 1080, "height": 1080, "ratio": "1:1",
+      "slides": { "min": 2, "max": 20 },
+      "safe": { "top": 90, "right": 60, "bottom": 60, "left": 60 },
+      "why": "A gallery holds up to 20 images, swiped like a carousel; square looks the same in every Reddit view. The image counter sits in the top corner. Some communities allow fewer images, or none.",
+      "vibe": "A tour of the real product: one screen or step per image, the same layout on each, short labels.",
+      "caption": "Title (the first line): plain and specific, like a person sharing what they made — what it is and the one interesting thing about it. No hype, no emoji, no hashtags. Body (after the title): 2–5 short lines on what it does, how it was built or what you learned, the link, and a question for the community. Check it with the caption command.",
+      "maxHashtags": 0, "maxTitle": 300, "maxChars": 40000
+    },
+    {
+      "id": "reddit-video",
+      "platform": "Reddit",
+      "label": "Video",
+      "kind": "video",
+      "width": 1080, "height": 1350, "ratio": "4:5", "duration": 30,
+      "safe": { "top": 60, "right": 60, "bottom": 140, "left": 60 },
+      "why": "Reddit autoplays video muted in the feed, and 4:5 fills the most of a phone screen. The player's controls and progress bar cover the bottom edge.",
+      "vibe": "A plain demo: the product doing the thing, captions on screen, no ad-style intro. End on the product name.",
+      "caption": "Title (the first line): plain and specific, like a person sharing what they made — what it is and the one interesting thing about it. No hype, no emoji, no hashtags. Body (after the title): 2–5 short lines on what it does, how it was built or what you learned, the link, and a question for the community. Check it with the caption command.",
+      "maxHashtags": 0, "maxTitle": 300, "maxChars": 40000
     }
   ]
 }
